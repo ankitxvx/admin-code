@@ -1,0 +1,6 @@
+com\example\complaint\models\Complaint.class
+com\example\complaint\controllers\ComplaintController.class
+com\example\complaint\services\ComplaintService.class
+com\example\complaint\config\SwaggerConfig.class
+com\example\complaint\ComplaintServiceApplication.class
+com\example\complaint\repositories\ComplaintRepository.class

@@ -1,0 +1,45 @@
+<app-admin-navbar></app-admin-navbar>
+
+<div class="form-container">
+  <h2>Add New Bill</h2>
+  <form (ngSubmit)="submitBill()" #billForm="ngForm">
+    
+    <label>
+      Consumer ID:
+      <input type="number" name="consumerId" [(ngModel)]="bill.consumerId" required />
+    </label>
+
+    <label>
+      Billing Month:
+      <input type="text" name="billingMonth" [(ngModel)]="bill.billingMonth" required />
+    </label>
+
+    <label>
+      Due Amount:
+      <input type="number" name="dueAmount" [(ngModel)]="bill.dueAmount" (input)="calculateTotalAmount()" required />
+    </label>
+
+    <label>
+      Payable Amount:
+      <input type="number" name="payableAmount" [(ngModel)]="bill.payableAmount" (input)="calculateTotalAmount()" required />
+    </label>
+
+    <label>
+      Is Paid:
+      <select name="isPaid" [(ngModel)]="bill.isPaid">
+        <option value="PENDING">Pending</option>
+        <option value="PAID">Paid</option>
+      </select>
+    </label>
+
+    <label>
+      Total Amount:
+      <input type="number" name="totalAmount" [(ngModel)]="bill.totalAmount" readonly />
+    </label>
+
+    <button type="submit" [disabled]="billForm.invalid">Submit</button>
+  </form>
+
+  <p *ngIf="message">{{ message }}</p>
+  <p *ngIf="generatedBillId">Generated Bill ID: <strong>{{ generatedBillId }}</strong></p>
+</div>

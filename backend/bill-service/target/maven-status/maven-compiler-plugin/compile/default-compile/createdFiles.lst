@@ -1,0 +1,6 @@
+Billing\Bill\services\BillService.class
+Billing\Bill\config\SwaggerConfig.class
+Billing\Bill\repositories\BillRepository.class
+Billing\Bill\controllers\BillController.class
+Billing\Bill\BillServiceApplication.class
+Billing\Bill\models\Bill.class

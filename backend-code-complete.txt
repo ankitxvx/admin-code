@@ -1,0 +1,965 @@
+# BACKEND CODE COMPLETE - COMPLAINT AND BILL MANAGEMENT SYSTEM
+# ================================================================
+
+# PROJECT STRUCTURE:
+# backend/
+# ├── complaint-service/     (Port 8081)
+# │   ├── src/main/java/com/example/complaint/
+# │   │   ├── ComplaintServiceApplication.java
+# │   │   ├── models/Complaint.java
+# │   │   ├── repositories/ComplaintRepository.java
+# │   │   ├── services/ComplaintService.java
+# │   │   ├── controllers/ComplaintController.java
+# │   │   └── config/SwaggerConfig.java
+# │   ├── src/main/resources/application.properties
+# │   ├── pom.xml
+# │   └── README.md
+# └── bill-service/          (Port 8082)
+#     ├── src/main/java/Billing/Bill/
+#     │   ├── BillServiceApplication.java
+#     │   ├── models/Bill.java
+#     │   ├── repositories/BillRepository.java
+#     │   ├── services/BillService.java
+#     │   ├── controllers/BillController.java
+#     │   └── config/SwaggerConfig.java
+#     ├── src/main/resources/application.properties
+#     ├── pom.xml
+#     └── README.md
+
+# ================================================================
+# COMPLAINT SERVICE FILES
+# ================================================================
+
+# FILE: backend/complaint-service/pom.xml
+# ========================================
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>3.1.0</version>
+		<relativePath/>
+	</parent>
+	<groupId>com.example</groupId>
+	<artifactId>complaint-service</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>complaint-service</name>
+	<description>Complaint Management Service</description>
+	<properties>
+		<java.version>17</java.version>
+	</properties>
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>2.1.0</version>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+</project>
+
+# FILE: backend/complaint-service/src/main/resources/application.properties
+# =========================================================================
+server.port=8081
+spring.datasource.url=jdbc:h2:mem:complaintdb
+spring.datasource.driverClassName=org.h2.Driver
+spring.datasource.username=sa
+spring.datasource.password=password
+spring.h2.console.enabled=true
+spring.jpa.database-platform=org.hibernate.dialect.H2Dialect
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+
+# Swagger/OpenAPI Configuration
+springdoc.api-docs.path=/api-docs
+springdoc.swagger-ui.path=/swagger-ui.html
+springdoc.swagger-ui.enabled=true
+springdoc.swagger-ui.operationsSorter=method
+
+# FILE: backend/complaint-service/src/main/java/com/example/complaint/ComplaintServiceApplication.java
+# ====================================================================================================
+package com.example.complaint;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class ComplaintServiceApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(ComplaintServiceApplication.class, args);
+    }
+}
+
+# FILE: backend/complaint-service/src/main/java/com/example/complaint/models/Complaint.java
+# ===============================================================================================
+package com.example.complaint.models;
+
+import jakarta.persistence.*;
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@Entity
+@Table(name = "complaints")
+@Schema(description = "Customer complaint entity")
+public class Complaint {
+    
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Schema(description = "Unique identifier for the complaint", example = "1")
+    private int complaintId;
+    
+    @Column(nullable = false)
+    @Schema(description = "Consumer number", example = "CON123456", required = true)
+    private String consumerNumber;
+    
+    @Column(nullable = false)
+    @Schema(description = "Customer name", example = "John Doe", required = true)
+    private String customerName;
+    
+    @Column(nullable = false)
+    @Schema(description = "Customer mobile number", example = "9876543210", required = true)
+    private String mobileNumber;
+    
+    @Column(nullable = false)
+    @Schema(description = "Customer address", example = "123 Main Street", required = true)
+    private String address;
+    
+    @Schema(description = "Landmark near customer address", example = "Near Central Park")
+    private String landmark;
+    
+    @Column(nullable = false)
+    @Schema(description = "Complaint category", example = "Electrical", required = true)
+    private String category;
+    
+    @Column(nullable = false)
+    @Schema(description = "Type of complaint", example = "Power Outage", required = true)
+    private String complaintType;
+    
+    @Column(nullable = false, columnDefinition = "TEXT")
+    @Schema(description = "Detailed problem description", example = "No power supply since yesterday evening", required = true)
+    private String problem;
+    
+    @Column(nullable = false)
+    @Schema(description = "Current status of the complaint", example = "Pending", allowableValues = {"Pending", "In Progress", "Resolved", "Closed"})
+    private String complaint_status = "Pending";
+    
+    // Default constructor
+    public Complaint() {}
+    
+    // Constructor with all fields except ID (for creation)
+    public Complaint(String consumerNumber, String customerName, String mobileNumber, 
+                    String address, String landmark, String category, String complaintType, 
+                    String problem, String complaint_status) {
+        this.consumerNumber = consumerNumber;
+        this.customerName = customerName;
+        this.mobileNumber = mobileNumber;
+        this.address = address;
+        this.landmark = landmark;
+        this.category = category;
+        this.complaintType = complaintType;
+        this.problem = problem;
+        this.complaint_status = complaint_status != null ? complaint_status : "Pending";
+    }
+
+    // Getters and Setters
+    public int getComplaintId() {
+        return complaintId;
+    }
+
+    public void setComplaintId(int complaintId) {
+        this.complaintId = complaintId;
+    }
+
+    public String getConsumerNumber() {
+        return consumerNumber;
+    }
+
+    public void setConsumerNumber(String consumerNumber) {
+        this.consumerNumber = consumerNumber;
+    }
+
+    public String getCustomerName() {
+        return customerName;
+    }
+
+    public void setCustomerName(String customerName) {
+        this.customerName = customerName;
+    }
+
+    public String getMobileNumber() {
+        return mobileNumber;
+    }
+
+    public void setMobileNumber(String mobileNumber) {
+        this.mobileNumber = mobileNumber;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public String getLandmark() {
+        return landmark;
+    }
+
+    public void setLandmark(String landmark) {
+        this.landmark = landmark;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public String getComplaintType() {
+        return complaintType;
+    }
+
+    public void setComplaintType(String complaintType) {
+        this.complaintType = complaintType;
+    }
+
+    public String getProblem() {
+        return problem;
+    }
+
+    public void setProblem(String problem) {
+        this.problem = problem;
+    }
+
+    public String getComplaint_status() {
+        return complaint_status;
+    }
+
+    public void setComplaint_status(String complaint_status) {
+        this.complaint_status = complaint_status;
+    }
+}
+
+# FILE: backend/complaint-service/src/main/java/com/example/complaint/repositories/ComplaintRepository.java
+# ==========================================================================================================
+package com.example.complaint.repositories;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+import com.example.complaint.models.Complaint;
+
+@Repository
+public interface ComplaintRepository extends JpaRepository<Complaint, Integer> {
+    // Additional query methods can be added here if needed
+}
+
+# FILE: backend/complaint-service/src/main/java/com/example/complaint/services/ComplaintService.java
+# ===================================================================================================
+package com.example.complaint.services;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import com.example.complaint.models.Complaint;
+import com.example.complaint.repositories.ComplaintRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class ComplaintService {
+
+    @Autowired
+    private ComplaintRepository complaintRepository;
+
+    public ComplaintService(ComplaintRepository complaintRepository) {
+        this.complaintRepository = complaintRepository;
+    }
+
+    // Get all complaints
+    public List<Complaint> getComplaints() {
+        return complaintRepository.findAll();
+    }
+
+    // Get complaint by ID
+    public Optional<Complaint> getComplaintById(int complaintId) {
+        return complaintRepository.findById(complaintId);
+    }
+
+    // Create a new complaint
+    public Complaint createComplaint(Complaint complaint) {
+        if (complaint.getComplaint_status() == null || complaint.getComplaint_status().isEmpty()) {
+            complaint.setComplaint_status("Pending");
+        }
+        return complaintRepository.save(complaint);
+    }
+
+    // Delete complaint by ID
+    public void deleteComplaintById(int complaintId) {
+        complaintRepository.deleteById(complaintId);
+    }
+
+    // Update complaint status
+    public void updateStatus(int complaintId, String status) {
+        Optional<Complaint> complaintOptional = complaintRepository.findById(complaintId);
+        if (complaintOptional.isPresent()) {
+            Complaint complaint = complaintOptional.get();
+            complaint.setComplaint_status(status);
+            complaintRepository.save(complaint);
+        }
+    }
+}
+
+# FILE: backend/complaint-service/src/main/java/com/example/complaint/controllers/ComplaintController.java
+# =========================================================================================================
+package com.example.complaint.controllers;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import com.example.complaint.models.Complaint;
+import com.example.complaint.services.ComplaintService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/complaints")
+@CrossOrigin(origins = "http://localhost:4200")
+@Tag(name = "Complaint Management", description = "APIs for managing customer complaints")
+public class ComplaintController {
+
+    @Autowired
+    private ComplaintService complaintService;
+
+    public ComplaintController(ComplaintService complaintService) {
+        this.complaintService = complaintService;
+    }
+
+    // Get all complaints
+    @GetMapping
+    @Operation(summary = "Get all complaints", description = "Retrieve a list of all customer complaints")
+    @ApiResponse(responseCode = "200", description = "Successfully retrieved complaints")
+    public List<Complaint> getAllComplaints() {
+        return complaintService.getComplaints();
+    }
+
+    // Get a specific complaint by complaint ID
+    @GetMapping("/{complaintId}")
+    @Operation(summary = "Get complaint by ID", description = "Retrieve a specific complaint by its ID")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Successfully retrieved complaint"),
+        @ApiResponse(responseCode = "404", description = "Complaint not found")
+    })
+    public Optional<Complaint> getComplaintById(
+            @Parameter(description = "ID of the complaint to retrieve") @PathVariable int complaintId) {
+        return complaintService.getComplaintById(complaintId);
+    }
+
+    // Create a new complaint
+    @PostMapping
+    @Operation(summary = "Create new complaint", description = "Create a new customer complaint")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Complaint created successfully"),
+        @ApiResponse(responseCode = "400", description = "Invalid complaint data")
+    })
+    public void createComplaint(
+            @Parameter(description = "Complaint object to be created") @RequestBody Complaint complaint) {
+        complaintService.createComplaint(complaint);
+    }
+
+    // Delete a complaint by ID
+    @DeleteMapping("/{complaintId}")
+    @Operation(summary = "Delete complaint", description = "Delete a complaint by its ID")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Complaint deleted successfully"),
+        @ApiResponse(responseCode = "404", description = "Complaint not found")
+    })
+    public void deleteComplaint(
+            @Parameter(description = "ID of the complaint to delete") @PathVariable int complaintId) {
+        complaintService.deleteComplaintById(complaintId);
+    }
+
+    // Get list of all possible statuses
+    @GetMapping("/status")
+    @Operation(summary = "Get available statuses", description = "Retrieve all available complaint statuses")
+    @ApiResponse(responseCode = "200", description = "Successfully retrieved statuses")
+    public List<String> getAllStatuses() {
+        return List.of("Pending", "In Progress", "Resolved", "Closed");
+    }
+
+    // Update status of a complaint
+    @PutMapping("/{complaintId}/status")
+    @Operation(summary = "Update complaint status", description = "Update the status of a specific complaint")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Status updated successfully"),
+        @ApiResponse(responseCode = "404", description = "Complaint not found"),
+        @ApiResponse(responseCode = "400", description = "Invalid status")
+    })
+    public void updateComplaintStatus(
+            @Parameter(description = "ID of the complaint to update") @PathVariable int complaintId, 
+            @Parameter(description = "Status update request") @RequestBody Map<String, String> request) {
+        String status = request.get("status");
+        complaintService.updateStatus(complaintId, status);
+    }
+}
+
+# FILE: backend/complaint-service/src/main/java/com/example/complaint/config/SwaggerConfig.java
+# ===============================================================================================
+package com.example.complaint.config;
+
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Contact;
+import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.info.License;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class SwaggerConfig {
+
+    @Bean
+    public OpenAPI complaintOpenAPI() {
+        return new OpenAPI()
+                .info(new Info()
+                        .title("Complaint Management API")
+                        .description("REST API for managing customer complaints with status tracking")
+                        .version("v1.0")
+                        .contact(new Contact()
+                                .name("Development Team")
+                                .email("dev@example.com"))
+                        .license(new License()
+                                .name("Apache 2.0")
+                                .url("http://springdoc.org")));
+    }
+}
+
+# ================================================================
+# BILL SERVICE FILES
+# ================================================================
+
+# FILE: backend/bill-service/pom.xml
+# ===================================
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>3.1.0</version>
+		<relativePath/>
+	</parent>
+	<groupId>Billing</groupId>
+	<artifactId>bill-service</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>bill-service</name>
+	<description>Bill Management Service</description>
+	<properties>
+		<java.version>17</java.version>
+	</properties>
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>2.1.0</version>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+</project>
+
+# FILE: backend/bill-service/src/main/resources/application.properties
+# ====================================================================
+server.port=8082
+spring.datasource.url=jdbc:h2:mem:billdb
+spring.datasource.driverClassName=org.h2.Driver
+spring.datasource.username=sa
+spring.datasource.password=password
+spring.h2.console.enabled=true
+spring.jpa.database-platform=org.hibernate.dialect.H2Dialect
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+
+# Swagger/OpenAPI Configuration
+springdoc.api-docs.path=/api-docs
+springdoc.swagger-ui.path=/swagger-ui.html
+springdoc.swagger-ui.enabled=true
+springdoc.swagger-ui.operationsSorter=method
+
+# FILE: backend/bill-service/src/main/java/Billing/Bill/BillServiceApplication.java
+# ===============================================================================
+package Billing.Bill;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class BillServiceApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(BillServiceApplication.class, args);
+    }
+}
+
+# FILE: backend/bill-service/src/main/java/Billing/Bill/models/Bill.java
+# ========================================================================
+package Billing.Bill.models;
+
+import jakarta.persistence.*;
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@Entity
+@Table(name = "bills")
+@Schema(description = "Customer bill entity")
+public class Bill {
+    
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Schema(description = "Unique identifier for the bill", example = "1")
+    private int billId;
+    
+    @Column(nullable = false)
+    @Schema(description = "Consumer ID", example = "12345", required = true)
+    private Integer consumerId;
+    
+    @Column(nullable = false)
+    @Schema(description = "Previous due amount", example = "100.0", required = true)
+    private double dueAmount;
+    
+    @Column(nullable = false)
+    @Schema(description = "Payment status", example = "PENDING", allowableValues = {"PENDING", "PAID"})
+    private String isPaid = "PENDING";
+    
+    @Column(nullable = false)
+    @Schema(description = "Current payable amount", example = "500.0", required = true)
+    private double payableAmount;
+    
+    @Column(nullable = false)
+    @Schema(description = "Total amount after adjusting dues", example = "400.0")
+    private double totalAmount;
+    
+    @Column(nullable = false)
+    @Schema(description = "Billing month", example = "September 2025", required = true)
+    private String billingMonth;
+    
+    // Default constructor
+    public Bill() {}
+    
+    // Constructor with all fields except ID (for creation)
+    public Bill(Integer consumerId, double dueAmount, String isPaid, 
+                double payableAmount, double totalAmount, String billingMonth) {
+        this.consumerId = consumerId;
+        this.dueAmount = dueAmount;
+        this.isPaid = isPaid != null ? isPaid : "PENDING";
+        this.payableAmount = payableAmount;
+        this.totalAmount = totalAmount;
+        this.billingMonth = billingMonth;
+    }
+
+    // Getters and Setters
+    public int getBillId() {
+        return billId;
+    }
+
+    public void setBillId(int billId) {
+        this.billId = billId;
+    }
+
+    public Integer getConsumerId() {
+        return consumerId;
+    }
+
+    public void setConsumerId(Integer consumerId) {
+        this.consumerId = consumerId;
+    }
+
+    public double getDueAmount() {
+        return dueAmount;
+    }
+
+    public void setDueAmount(double dueAmount) {
+        this.dueAmount = dueAmount;
+    }
+
+    public String getIsPaid() {
+        return isPaid;
+    }
+
+    public void setIsPaid(String isPaid) {
+        this.isPaid = isPaid;
+    }
+
+    public double getPayableAmount() {
+        return payableAmount;
+    }
+
+    public void setPayableAmount(double payableAmount) {
+        this.payableAmount = payableAmount;
+    }
+
+    public double getTotalAmount() {
+        return totalAmount;
+    }
+
+    public void setTotalAmount(double totalAmount) {
+        this.totalAmount = totalAmount;
+    }
+
+    public String getBillingMonth() {
+        return billingMonth;
+    }
+
+    public void setBillingMonth(String billingMonth) {
+        this.billingMonth = billingMonth;
+    }
+
+    @Override
+    public String toString() {
+        return "Bill{" +
+                "billId=" + billId +
+                ", consumerId=" + consumerId +
+                ", dueAmount=" + dueAmount +
+                ", isPaid='" + isPaid + '\'' +
+                ", payableAmount=" + payableAmount +
+                ", totalAmount=" + totalAmount +
+                ", billingMonth='" + billingMonth + '\'' +
+                '}';
+    }
+}
+
+# FILE: backend/bill-service/src/main/java/Billing/Bill/repositories/BillRepository.java
+# ===================================================================================
+package Billing.Bill.repositories;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+import Billing.Bill.models.Bill;
+
+@Repository
+public interface BillRepository extends JpaRepository<Bill, Integer> {
+    // Additional query methods can be added here if needed
+}
+
+# FILE: backend/bill-service/src/main/java/Billing/Bill/services/BillService.java
+# ===============================================================================
+package Billing.Bill.services;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import Billing.Bill.models.Bill;
+import Billing.Bill.repositories.BillRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class BillService {
+
+    @Autowired
+    private BillRepository billRepository;
+
+    public BillService(BillRepository billRepository) {
+        this.billRepository = billRepository;
+    }
+
+    // Get all bills
+    public List<Bill> getAllBill() {
+        return billRepository.findAll();
+    }
+
+    // Get bill by ID
+    public Optional<Bill> getBillById(int billId) {
+        return billRepository.findById(billId);
+    }
+
+    // Create a new bill
+    public Bill createBill(Bill bill) {
+        if (bill.getIsPaid() == null || bill.getIsPaid().isEmpty()) {
+            bill.setIsPaid("PENDING");
+        }
+        return billRepository.save(bill);
+    }
+
+    // Delete bill by ID
+    public void deleteBillById(int billId) {
+        billRepository.deleteById(billId);
+    }
+
+    // Pay bill (update status to PAID)
+    public void payBill(int billId) {
+        Optional<Bill> billOptional = billRepository.findById(billId);
+        if (billOptional.isPresent()) {
+            Bill bill = billOptional.get();
+            bill.setIsPaid("PAID");
+            billRepository.save(bill);
+        }
+    }
+}
+
+# FILE: backend/bill-service/src/main/java/Billing/Bill/controllers/BillController.java
+# ==================================================================================
+package Billing.Bill.controllers;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import Billing.Bill.models.Bill;
+import Billing.Bill.services.BillService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@RestController
+@RequestMapping("/api/bill")
+@CrossOrigin(origins = "http://localhost:4200")
+@Tag(name = "Bill Management", description = "APIs for managing customer bills and payments")
+public class BillController {
+
+    @Autowired
+    private BillService billService;
+
+    public BillController(BillService billService) {
+        this.billService = billService;
+    }
+
+    @GetMapping
+    @Operation(summary = "Get all bills", description = "Retrieve a list of all customer bills")
+    @ApiResponse(responseCode = "200", description = "Successfully retrieved bills")
+    public List<Bill> getAllBill() {
+        return billService.getAllBill();
+    }
+
+    @GetMapping("/{billId}")
+    @Operation(summary = "Get bill by ID", description = "Retrieve a specific bill by its ID")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Successfully retrieved bill"),
+        @ApiResponse(responseCode = "404", description = "Bill not found")
+    })
+    public Optional<Bill> getBillById(
+            @Parameter(description = "ID of the bill to retrieve") @PathVariable int billId) {
+        return billService.getBillById(billId);
+    }
+
+    @PostMapping
+    @Operation(summary = "Create new bill", description = "Create a new customer bill and return it with generated ID")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Bill created successfully"),
+        @ApiResponse(responseCode = "400", description = "Invalid bill data")
+    })
+    public Bill createBill(
+            @Parameter(description = "Bill object to be created") @RequestBody Bill bill) {
+        System.out.println("Data received: " + bill);
+        return billService.createBill(bill); // return saved bill with auto-generated ID
+    }
+
+    @DeleteMapping("/{billId}")
+    @Operation(summary = "Delete bill", description = "Delete a bill by its ID")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Bill deleted successfully"),
+        @ApiResponse(responseCode = "404", description = "Bill not found")
+    })
+    public void deleteBillById(
+            @Parameter(description = "ID of the bill to delete") @PathVariable int billId) {
+        billService.deleteBillById(billId);
+    }
+
+    @PutMapping("/pay/{billId}")
+    @Operation(summary = "Pay bill", description = "Mark a bill as paid by updating its payment status")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Bill payment status updated successfully"),
+        @ApiResponse(responseCode = "404", description = "Bill not found")
+    })
+    public void payBill(
+            @Parameter(description = "ID of the bill to mark as paid") @PathVariable int billId) {
+        billService.payBill(billId);
+    }
+}
+
+# FILE: backend/bill-service/src/main/java/Billing/Bill/config/SwaggerConfig.java
+# ==============================================================================
+package Billing.Bill.config;
+
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Contact;
+import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.info.License;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class SwaggerConfig {
+
+    @Bean
+    public OpenAPI billOpenAPI() {
+        return new OpenAPI()
+                .info(new Info()
+                        .title("Bill Management API")
+                        .description("REST API for managing customer bills with payment tracking")
+                        .version("v1.0")
+                        .contact(new Contact()
+                                .name("Development Team")
+                                .email("dev@example.com"))
+                        .license(new License()
+                                .name("Apache 2.0")
+                                .url("http://springdoc.org")));
+    }
+}
+
+# ================================================================
+# SQL COMMANDS FOR H2 DATABASE TESTING
+# ================================================================
+
+# H2 Console Access:
+# Complaint Service: http://localhost:8081/h2-console
+# - JDBC URL: jdbc:h2:mem:complaintdb
+# - Username: sa
+# - Password: password
+
+# Bill Service: http://localhost:8082/h2-console
+# - JDBC URL: jdbc:h2:mem:billdb
+# - Username: sa
+# - Password: password
+
+# SQL COMMANDS FOR COMPLAINTS:
+# =============================
+
+-- Insert sample complaints for testing
+INSERT INTO complaint (consumer_number, customer_name, mobile_number, address, landmark, category, complaint_type, problem, complaint_status) VALUES
+('CON001', 'John Doe', '9876543210', '123 Main Street, Sector 1', 'Near City Mall', 'Electricity', 'Power Outage', 'Frequent power cuts in the area for the last 3 days', 'Pending'),
+('CON002', 'Jane Smith', '9876543211', '456 Park Avenue, Sector 2', 'Opposite School', 'Water Supply', 'No Water', 'No water supply for 2 days, tank seems empty', 'In Progress'),
+('CON003', 'Mike Johnson', '9876543212', '789 Oak Street, Sector 3', 'Near Hospital', 'Electricity', 'Low Voltage', 'Very low voltage causing appliances to malfunction', 'Pending'),
+('CON004', 'Sarah Wilson', '9876543213', '321 Pine Road, Sector 4', 'Behind Market', 'Water Supply', 'Dirty Water', 'Water coming is muddy and has bad smell', 'Resolved'),
+('CON005', 'David Brown', '9876543214', '654 Elm Street, Sector 5', 'Near Park', 'Electricity', 'Meter Issue', 'Electric meter is not working properly, showing wrong readings', 'Pending');
+
+-- Query to check all complaints
+SELECT * FROM complaint;
+
+-- Query complaints by status
+SELECT * FROM complaint WHERE complaint_status = 'Pending';
+
+# SQL COMMANDS FOR BILLS:
+# ========================
+
+-- Insert sample bills for testing
+INSERT INTO bill (consumer_id, due_amount, is_paid, payable_amount, total_amount, billing_month) VALUES
+(12345, 100.0, 'PENDING', 500.0, 400.0, 'September 2025'),
+(12346, 50.0, 'PAID', 300.0, 250.0, 'September 2025'),
+(12347, 200.0, 'PENDING', 600.0, 400.0, 'September 2025'),
+(12348, 0.0, 'PENDING', 450.0, 450.0, 'September 2025'),
+(12349, 75.0, 'PAID', 350.0, 275.0, 'September 2025');
+
+-- Query to check all bills
+SELECT * FROM bill;
+
+-- Query bills by payment status
+SELECT * FROM bill WHERE is_paid = 'PENDING';
+
+# ================================================================
+# HOW TO RUN THE BACKEND SERVICES
+# ================================================================
+
+# 1. Start Complaint Service (Port 8081):
+# cd backend/complaint-service
+# mvnw spring-boot:run
+
+# 2. Start Bill Service (Port 8082):
+# cd backend/bill-service
+# mvnw spring-boot:run
+
+# 3. Access Swagger UI:
+# Complaint Service: http://localhost:8081/swagger-ui.html
+# Bill Service: http://localhost:8082/swagger-ui.html
+
+# 4. Access H2 Database Consoles:
+# Complaint DB: http://localhost:8081/h2-console
+# Bill DB: http://localhost:8082/h2-console
+
+# ================================================================
+# API ENDPOINTS SUMMARY
+# ================================================================
+
+# COMPLAINT SERVICE (Port 8081):
+# GET /api/complaints - Get all complaints
+# GET /api/complaints/{id} - Get complaint by ID
+# POST /api/complaints - Create new complaint
+# DELETE /api/complaints/{id} - Delete complaint
+# PUT /api/complaints/{id}/status - Update complaint status
+# GET /api/complaints/status - Get available statuses
+
+# BILL SERVICE (Port 8082):
+# GET /api/bill - Get all bills
+# GET /api/bill/{id} - Get bill by ID
+# POST /api/bill - Create new bill (returns bill with generated ID)
+# DELETE /api/bill/{id} - Delete bill
+# PUT /api/bill/pay/{id} - Mark bill as paid
+
+# ================================================================
+# END OF BACKEND CODE COMPLETE
+# ================================================================

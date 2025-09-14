@@ -1,0 +1,905 @@
+# FRONTEND CODE COMPLETE - ANGULAR COMPLAINT AND BILL MANAGEMENT SYSTEM
+# ========================================================================
+
+# PROJECT STRUCTURE:
+# frontend/
+# ├── src/
+# │   ├── app/
+# │   │   ├── components/
+# │   │   │   ├── admin-complaint-status/
+# │   │   │   │   ├── admin-complaint-status.component.ts
+# │   │   │   │   ├── admin-complaint-status.component.html
+# │   │   │   │   └── admin-complaint-status.component.css
+# │   │   │   ├── admin-add-bill/
+# │   │   │   │   ├── admin-add-bill.component.ts
+# │   │   │   │   ├── admin-add-bill.component.html
+# │   │   │   │   └── admin-add-bill.component.css
+# │   │   │   ├── delete-bill/
+# │   │   │   │   ├── delete-bill.component.ts
+# │   │   │   │   ├── delete-bill.component.html
+# │   │   │   │   └── delete-bill.component.css
+# │   │   │   └── admin-navbar/
+# │   │   │       ├── admin-navbar.component.ts
+# │   │   │       ├── admin-navbar.component.html
+# │   │   │       └── admin-navbar.component.css
+# │   │   ├── app.component.ts
+# │   │   ├── app.component.html
+# │   │   ├── app.component.css
+# │   │   ├── app.module.ts
+# │   │   └── app-routing.module.ts
+# │   ├── index.html
+# │   ├── main.ts
+# │   └── styles.css
+# ├── angular.json
+# ├── package.json
+# ├── tsconfig.json
+# ├── tsconfig.app.json
+# └── tsconfig.spec.json
+
+# ================================================================
+# ANGULAR CONFIGURATION FILES
+# ================================================================
+
+# FILE: frontend/package.json
+# ===========================
+{
+  "name": "frontend",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test"
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/animations": "^15.2.0",
+    "@angular/common": "^15.2.0",
+    "@angular/compiler": "^15.2.0",
+    "@angular/core": "^15.2.0",
+    "@angular/forms": "^15.2.0",
+    "@angular/platform-browser": "^15.2.0",
+    "@angular/platform-browser-dynamic": "^15.2.0",
+    "@angular/router": "^15.2.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "zone.js": "~0.12.0"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "^15.2.8",
+    "@angular/cli": "~15.2.8",
+    "@angular/compiler-cli": "^15.2.0",
+    "@types/jasmine": "~4.3.0",
+    "jasmine-core": "~4.5.0",
+    "karma": "~6.4.0",
+    "karma-chrome-launcher": "~3.1.0",
+    "karma-coverage": "~2.2.0",
+    "karma-jasmine": "~5.1.0",
+    "karma-jasmine-html-reporter": "~2.0.0",
+    "typescript": "~4.9.4"
+  }
+}
+
+# FILE: frontend/angular.json
+# ===========================
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "newProjectRoot": "projects",
+  "projects": {
+    "frontend": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:browser",
+          "options": {
+            "outputPath": "dist/frontend",
+            "index": "src/index.html",
+            "main": "src/main.ts",
+            "polyfills": [
+              "zone.js"
+            ],
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              "src/favicon.ico",
+              "src/assets"
+            ],
+            "styles": [
+              "src/styles.css"
+            ],
+            "scripts": []
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kb",
+                  "maximumError": "1mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "2kb",
+                  "maximumError": "4kb"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "buildOptimizer": false,
+              "optimization": false,
+              "vendorChunk": true,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "configurations": {
+            "production": {
+              "browserTarget": "frontend:build:production"
+            },
+            "development": {
+              "browserTarget": "frontend:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "extract-i18n": {
+          "builder": "@angular-devkit/build-angular:extract-i18n",
+          "options": {
+            "browserTarget": "frontend:build"
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "polyfills": [
+              "zone.js",
+              "zone.js/testing"
+            ],
+            "tsConfig": "tsconfig.spec.json",
+            "assets": [
+              "src/favicon.ico",
+              "src/assets"
+            ],
+            "styles": [
+              "src/styles.css"
+            ],
+            "scripts": []
+          }
+        }
+      }
+    }
+  }
+}
+
+# FILE: frontend/tsconfig.json
+# ============================
+/* To learn more about this file see: https://angular.io/config/tsconfig. */
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "baseUrl": "./",
+    "outDir": "./dist/out-tsc",
+    "forceConsistentCasingInFileNames": true,
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "sourceMap": true,
+    "declaration": false,
+    "downlevelIteration": true,
+    "experimentalDecorators": true,
+    "moduleResolution": "node",
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "ES2022",
+    "useDefineForClassFields": false,
+    "lib": [
+      "ES2022",
+      "dom"
+    ]
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  }
+}
+
+# FILE: frontend/tsconfig.app.json
+# =================================
+/* To learn more about this file see: https://angular.io/config/tsconfig. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/app",
+    "types": []
+  },
+  "files": [
+    "src/main.ts"
+  ],
+  "include": [
+    "src/**/*.d.ts"
+  ]
+}
+
+# FILE: frontend/tsconfig.spec.json
+# ==================================
+/* To learn more about this file see: https://angular.io/config/tsconfig. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/spec",
+    "types": [
+      "jasmine"
+    ]
+  },
+  "include": [
+    "src/**/*.spec.ts",
+    "src/**/*.d.ts"
+  ]
+}
+
+# ================================================================
+# ANGULAR SOURCE FILES
+# ================================================================
+
+# FILE: frontend/src/index.html
+# ==============================
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Frontend</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>
+
+# FILE: frontend/src/main.ts
+# ===========================
+import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
+
+import { AppModule } from './app/app.module';
+
+
+platformBrowserDynamic().bootstrapModule(AppModule)
+  .catch(err => console.error(err));
+
+# FILE: frontend/src/styles.css
+# ==============================
+/* You can add global styles to this file, and also import other style files */
+
+# ================================================================
+# ANGULAR APP MODULE AND ROUTING
+# ================================================================
+
+# FILE: frontend/src/app/app.module.ts
+# =====================================
+import { NgModule } from '@angular/core';
+import { BrowserModule } from '@angular/platform-browser';
+import { HttpClientModule } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+
+import { AppRoutingModule } from './app-routing.module';
+import { AppComponent } from './app.component';
+import { AdminComplaintStatusComponent } from './components/admin-complaint-status/admin-complaint-status.component';
+import { AdminAddBillComponent } from './components/admin-add-bill/admin-add-bill.component';
+import { DeleteBillComponent } from './components/delete-bill/delete-bill.component';
+import { AdminNavbarComponent } from './components/admin-navbar/admin-navbar.component';
+
+@NgModule({
+  declarations: [
+    AppComponent,
+    AdminComplaintStatusComponent,
+    AdminAddBillComponent,
+    DeleteBillComponent,
+    AdminNavbarComponent
+  ],
+  imports: [
+    BrowserModule,
+    AppRoutingModule,
+    HttpClientModule,
+    FormsModule
+  ],
+  providers: [],
+  bootstrap: [AppComponent]
+})
+export class AppModule { }
+
+# FILE: frontend/src/app/app-routing.module.ts
+# =============================================
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { AdminComplaintStatusComponent } from './components/admin-complaint-status/admin-complaint-status.component';
+import { AdminAddBillComponent } from './components/admin-add-bill/admin-add-bill.component';
+import { DeleteBillComponent } from './components/delete-bill/delete-bill.component';
+
+const routes: Routes = [
+  { path: '', redirectTo: '/admin/complaints', pathMatch: 'full' },
+  { path: 'admin/complaints', component: AdminComplaintStatusComponent },
+  { path: 'admin/add-bill', component: AdminAddBillComponent },
+  { path: 'admin/delete-bill', component: DeleteBillComponent },
+];
+
+@NgModule({
+  imports: [RouterModule.forRoot(routes)],
+  exports: [RouterModule]
+})
+export class AppRoutingModule { }
+
+# FILE: frontend/src/app/app.component.ts
+# ========================================
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.component.html',
+  styleUrls: ['./app.component.css']
+})
+export class AppComponent {
+  title = 'frontend';
+}
+
+# FILE: frontend/src/app/app.component.html
+# ==========================================
+<div class="app-container">
+  <router-outlet></router-outlet>
+</div>
+
+# FILE: frontend/src/app/app.component.css
+# =========================================
+.app-container {
+  min-height: 100vh;
+  background-color: #f8f9fa;
+}
+
+# ================================================================
+# ADMIN NAVBAR COMPONENT
+# ================================================================
+
+# FILE: frontend/src/app/components/admin-navbar/admin-navbar.component.ts
+# =========================================================================
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-admin-navbar',
+  templateUrl: './admin-navbar.component.html',
+  styleUrls: ['./admin-navbar.component.css']
+})
+export class AdminNavbarComponent {
+
+}
+
+# FILE: frontend/src/app/components/admin-navbar/admin-navbar.component.html
+# ===========================================================================
+<nav class="admin-navbar">
+  <div class="nav-brand">
+    <h3>Admin Panel</h3>
+  </div>
+  <div class="nav-links">
+    <a routerLink="/admin/complaints" routerLinkActive="active">Manage Complaints</a>
+    <a routerLink="/admin/add-bill" routerLinkActive="active">Add Bill</a>
+    <a routerLink="/admin/delete-bill" routerLinkActive="active">Delete Bill</a>
+  </div>
+</nav>
+
+# FILE: frontend/src/app/components/admin-navbar/admin-navbar.component.css
+# ==========================================================================
+.admin-navbar {
+  background-color: #343a40;
+  padding: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: white;
+}
+
+.nav-brand h3 {
+  margin: 0;
+  color: white;
+}
+
+.nav-links {
+  display: flex;
+  gap: 1rem;
+}
+
+.nav-links a {
+  color: #adb5bd;
+  text-decoration: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  transition: background-color 0.3s;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  background-color: #495057;
+  color: white;
+}
+
+# ================================================================
+# ADMIN COMPLAINT STATUS COMPONENT
+# ================================================================
+
+# FILE: frontend/src/app/components/admin-complaint-status/admin-complaint-status.component.ts
+# ===========================================================================================
+import { HttpClient } from '@angular/common/http';
+import { Component, OnInit } from '@angular/core';
+
+@Component({
+  selector: 'app-admin-complaint-status',
+  templateUrl: './admin-complaint-status.component.html',
+  styleUrls: ['./admin-complaint-status.component.css']
+})
+export class AdminComplaintStatusComponent implements OnInit {
+
+  complaints: any[] = [];
+  statuses: string[] = [];
+
+  constructor(private http: HttpClient) {}
+
+  ngOnInit(): void {
+    this.loadComplaints();
+    this.loadComplaintStatuses();
+  }
+
+  loadComplaints(): void {
+    this.http.get<any[]>('http://localhost:8081/api/complaints')
+      .subscribe({
+        next: data => this.complaints = data,
+        error: err => console.error('Error fetching complaints:', err)
+      });
+  }
+
+  loadComplaintStatuses(): void {
+    this.http.get<string[]>('http://localhost:8081/api/complaints/status')
+      .subscribe({
+        next: data => this.statuses = data,
+        error: err => console.error('Error fetching statuses:', err)
+      });
+  }
+
+  updateStatus(complaint: any, newStatus: string): void {
+    this.http.put(`http://localhost:8081/api/complaints/${complaint.complaintId}/status`, { status: newStatus })
+      .subscribe({
+        next: () => complaint.complaint_status = newStatus,
+        error: err => console.error('Error updating status:', err)
+      });
+  }
+}
+
+# FILE: frontend/src/app/components/admin-complaint-status/admin-complaint-status.component.html
+# ==============================================================================================
+<app-admin-navbar></app-admin-navbar>
+
+<div class="complaint-container">
+  <h2>Complaint Status Management</h2>
+
+  <div *ngFor="let complaint of complaints" class="complaint-card">
+    <p><strong>Complaint ID:</strong> {{ complaint.complaintId }}</p>
+    <p><strong>Consumer Number:</strong> {{ complaint.consumerNumber }}</p>
+    <p><strong>Customer Name:</strong> {{ complaint.customerName }}</p>
+    <p><strong>Mobile Number:</strong> {{ complaint.mobileNumber }}</p>
+    <p><strong>Address:</strong> {{ complaint.address }}</p>
+    <p><strong>Landmark:</strong> {{ complaint.landmark }}</p>
+    <p><strong>Category:</strong> {{ complaint.category }}</p>
+    <p><strong>Complaint Type:</strong> {{ complaint.complaintType }}</p>
+    <p><strong>Problem:</strong> {{ complaint.problem }}</p>
+    <p><strong>Status:</strong>
+      <select [value]="complaint.complaint_status" #statusSelect (change)="updateStatus(complaint, statusSelect.value)">
+        <option *ngFor="let status of statuses" [value]="status">{{ status }}</option>
+      </select>
+    </p>
+  </div>
+</div>
+
+# FILE: frontend/src/app/components/admin-complaint-status/admin-complaint-status.component.css
+# =============================================================================================
+.complaint-container {
+  max-width: 1200px;
+  margin: 20px auto;
+  padding: 20px;
+}
+
+.complaint-card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 20px;
+  background-color: #f9f9f9;
+}
+
+.complaint-card p {
+  margin: 8px 0;
+}
+
+.complaint-card select {
+  padding: 5px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+h2 {
+  text-align: center;
+  color: #333;
+  margin-bottom: 30px;
+}
+
+# ================================================================
+# ADMIN ADD BILL COMPONENT
+# ================================================================
+
+# FILE: frontend/src/app/components/admin-add-bill/admin-add-bill.component.ts
+# =============================================================================
+import { Component } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+
+@Component({
+  selector: 'app-admin-add-bill',
+  templateUrl: './admin-add-bill.component.html',
+  styleUrls: ['./admin-add-bill.component.css']
+})
+export class AdminAddBillComponent {
+  bill = {
+    consumerId: null,
+    dueAmount: 0,
+    isPaid: 'PENDING',
+    payableAmount: 0,
+    totalAmount: 0,
+    billingMonth: '',
+  };
+
+  message = '';
+  generatedBillId: number | null = null; // store acknowledgement
+
+  constructor(private http: HttpClient) {}
+
+  calculateTotalAmount(): void {
+    this.bill.totalAmount = this.bill.payableAmount - this.bill.dueAmount;
+  }
+
+  async submitBill(): Promise<void> {
+    this.calculateTotalAmount();
+
+    try {
+      const savedBill: any = await this.http.post('http://localhost:8082/api/bill', this.bill).toPromise();
+      this.generatedBillId = savedBill.billId; // ✅ backend-generated ID
+      this.message = 'Bill added successfully!';
+      
+      // Reset form except acknowledgement
+      this.bill = {
+        consumerId: null,
+        dueAmount: 0,
+        isPaid: 'PENDING',
+        payableAmount: 0,
+        totalAmount: 0,
+        billingMonth: '',
+      };
+    } catch (error) {
+      console.error('Error adding bill:', error);
+      this.message = 'Failed to add bill.';
+    }
+  }
+}
+
+# FILE: frontend/src/app/components/admin-add-bill/admin-add-bill.component.html
+# ==============================================================================
+<app-admin-navbar></app-admin-navbar>
+
+<div class="form-container">
+  <h2>Add New Bill</h2>
+  <form (ngSubmit)="submitBill()" #billForm="ngForm">
+    
+    <label>
+      Consumer ID:
+      <input type="number" name="consumerId" [(ngModel)]="bill.consumerId" required />
+    </label>
+
+    <label>
+      Billing Month:
+      <input type="text" name="billingMonth" [(ngModel)]="bill.billingMonth" required />
+    </label>
+
+    <label>
+      Due Amount:
+      <input type="number" name="dueAmount" [(ngModel)]="bill.dueAmount" (input)="calculateTotalAmount()" required />
+    </label>
+
+    <label>
+      Payable Amount:
+      <input type="number" name="payableAmount" [(ngModel)]="bill.payableAmount" (input)="calculateTotalAmount()" required />
+    </label>
+
+    <label>
+      Is Paid:
+      <select name="isPaid" [(ngModel)]="bill.isPaid">
+        <option value="PENDING">Pending</option>
+        <option value="PAID">Paid</option>
+      </select>
+    </label>
+
+    <label>
+      Total Amount:
+      <input type="number" name="totalAmount" [(ngModel)]="bill.totalAmount" readonly />
+    </label>
+
+    <button type="submit" [disabled]="billForm.invalid">Submit</button>
+  </form>
+
+  <p *ngIf="message">{{ message }}</p>
+  <p *ngIf="generatedBillId">Generated Bill ID: <strong>{{ generatedBillId }}</strong></p>
+</div>
+
+# FILE: frontend/src/app/components/admin-add-bill/admin-add-bill.component.css
+# =============================================================================
+.form-container {
+  max-width: 400px;
+  margin: auto;
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+label {
+  display: block;
+  margin: 10px 0;
+}
+
+input, select {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+button {
+  margin-top: 10px;
+  padding: 10px 15px;
+  border: none;
+  background-color: #007bff;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+  width: 100%;
+}
+
+button:hover {
+  background-color: #0056b3;
+}
+
+button:disabled {
+  background-color: #6c757d;
+  cursor: not-allowed;
+}
+
+p {
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+h2 {
+  text-align: center;
+  color: #333;
+}
+
+# ================================================================
+# DELETE BILL COMPONENT
+# ================================================================
+
+# FILE: frontend/src/app/components/delete-bill/delete-bill.component.ts
+# =======================================================================
+import { Component } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+
+@Component({
+  selector: 'app-delete-bill',
+  templateUrl: './delete-bill.component.html',
+  styleUrls: ['./delete-bill.component.css']
+})
+export class DeleteBillComponent {
+  billId: number | null = null;
+  message: string = '';
+
+  constructor(private http: HttpClient) {}
+
+  deleteBill(): void {
+    if (this.billId == null) {
+      this.message = 'Please enter a Bill ID.';
+      return;
+    }
+
+    this.http.delete(`http://localhost:8082/api/bill/${this.billId}`)
+      .subscribe({
+        next: () => {
+          this.message = `Bill with ID ${this.billId} deleted successfully!`;
+          this.billId = null;
+        },
+        error: (err) => {
+          console.error('Error deleting bill:', err);
+          this.message = 'Failed to delete bill. Please check the ID.';
+        }
+      });
+  }
+}
+
+# FILE: frontend/src/app/components/delete-bill/delete-bill.component.html
+# =========================================================================
+<app-admin-navbar></app-admin-navbar>
+
+<div class="form-container">
+  <h2>Delete Bill</h2>
+  
+  <label>
+    Bill ID:
+    <input type="number" [(ngModel)]="billId" placeholder="Enter Bill ID" required />
+  </label>
+
+  <button (click)="deleteBill()">Delete Bill</button>
+
+  <p *ngIf="message">{{ message }}</p>
+</div>
+
+# FILE: frontend/src/app/components/delete-bill/delete-bill.component.css
+# ========================================================================
+.form-container {
+  max-width: 400px;
+  margin: auto;
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+label {
+  display: block;
+  margin: 10px 0;
+}
+
+input {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+button {
+  margin-top: 10px;
+  padding: 6px 12px;
+  border: none;
+  background-color: #d9534f;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #c9302c;
+}
+
+p {
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+h2 {
+  text-align: center;
+  color: #333;
+}
+
+# ================================================================
+# HOW TO RUN THE FRONTEND
+# ================================================================
+
+# 1. Install Dependencies:
+# cd frontend
+# npm install
+
+# 2. Start Development Server:
+# ng serve
+
+# 3. Access Application:
+# URL: http://localhost:4200
+
+# 4. Default Routes:
+# /admin/complaints - Complaint Status Management
+# /admin/add-bill - Add New Bills
+# /admin/delete-bill - Delete Bills
+
+# ================================================================
+# FRONTEND FEATURES SUMMARY
+# ================================================================
+
+# ADMIN NAVBAR:
+# - Navigation between all admin panels
+# - Active route highlighting
+# - Professional dark theme
+
+# COMPLAINT STATUS MANAGEMENT:
+# - View all complaints in card format
+# - Update complaint status via dropdown
+# - Real-time API integration with backend
+# - Display all complaint details
+
+# ADD BILL:
+# - Form to create new bills
+# - Automatic total amount calculation (payableAmount - dueAmount)
+# - Form validation
+# - Display generated Bill ID acknowledgment
+# - Success/error message feedback
+
+# DELETE BILL:
+# - Simple interface to delete bills by ID
+# - Confirmation messages
+# - Error handling for invalid IDs
+
+# GENERAL FEATURES:
+# - Responsive design
+# - Clean, professional UI
+# - HTTP error handling
+# - TypeScript strict mode
+# - Angular 15 with latest features
+# - FormsModule for template-driven forms
+# - HttpClientModule for API communication
+# - Router integration for navigation
+
+# ================================================================
+# API INTEGRATION DETAILS
+# ================================================================
+
+# COMPLAINT SERVICE INTEGRATION (Port 8081):
+# - GET /api/complaints - Load all complaints
+# - GET /api/complaints/status - Load available statuses
+# - PUT /api/complaints/{id}/status - Update complaint status
+
+# BILL SERVICE INTEGRATION (Port 8082):
+# - POST /api/bill - Create new bill (returns bill with ID)
+# - DELETE /api/bill/{id} - Delete bill by ID
+
+# ERROR HANDLING:
+# - Console logging for debugging
+# - User-friendly error messages
+# - Graceful degradation on API failures
+
+# ================================================================
+# STYLING AND UI
+# ================================================================
+
+# DESIGN PRINCIPLES:
+# - Clean, modern interface
+# - Consistent color scheme
+# - Responsive layout
+# - Professional forms
+# - Card-based complaint display
+# - Bootstrap-inspired styling
+
+# COLOR SCHEME:
+# - Primary: #007bff (Blue)
+# - Success: #28a745 (Green)
+# - Danger: #d9534f (Red)
+# - Dark: #343a40 (Navbar)
+# - Light: #f8f9fa (Background)
+
+# ================================================================
+# END OF FRONTEND CODE COMPLETE
+# ================================================================

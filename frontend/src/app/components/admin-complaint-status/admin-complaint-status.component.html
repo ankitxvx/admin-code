@@ -1,0 +1,22 @@
+<app-admin-navbar></app-admin-navbar>
+
+<div class="complaint-container">
+  <h2>Complaint Status Management</h2>
+
+  <div *ngFor="let complaint of complaints" class="complaint-card">
+    <p><strong>Complaint ID:</strong> {{ complaint.complaintId }}</p>
+    <p><strong>Consumer Number:</strong> {{ complaint.consumerNumber }}</p>
+    <p><strong>Customer Name:</strong> {{ complaint.customerName }}</p>
+    <p><strong>Mobile Number:</strong> {{ complaint.mobileNumber }}</p>
+    <p><strong>Address:</strong> {{ complaint.address }}</p>
+    <p><strong>Landmark:</strong> {{ complaint.landmark }}</p>
+    <p><strong>Category:</strong> {{ complaint.category }}</p>
+    <p><strong>Complaint Type:</strong> {{ complaint.complaintType }}</p>
+    <p><strong>Problem:</strong> {{ complaint.problem }}</p>
+    <p><strong>Status:</strong>
+      <select [value]="complaint.complaint_status" #statusSelect (change)="updateStatus(complaint, statusSelect.value)">
+        <option *ngFor="let status of statuses" [value]="status">{{ status }}</option>
+      </select>
+    </p>
+  </div>
+</div>

@@ -1,0 +1,14 @@
+<app-admin-navbar></app-admin-navbar>
+
+<div class="form-container">
+  <h2>Delete Bill</h2>
+  
+  <label>
+    Bill ID:
+    <input type="number" [(ngModel)]="billId" placeholder="Enter Bill ID" required />
+  </label>
+
+  <button (click)="deleteBill()">Delete Bill</button>
+
+  <p *ngIf="message">{{ message }}</p>
+</div>
